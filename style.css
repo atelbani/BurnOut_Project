@@ -1,0 +1,709 @@
+/* Este archivo define toda la apariencia visual del proyecto.
+   La intención es crear una interfaz calmada, coherente y sencilla
+   para una aplicación relacionada con bienestar y burnout.
+
+   Decisiones generales:
+   - Se usan variables CSS para mantener una paleta uniforme.
+   - Se usa Flexbox para centrar y ordenar contenido verticalmente.
+   - Se usa Grid para distribuir tarjetas en dos columnas.
+   - Se usan fondos suaves, sombras ligeras y bordes redondeados
+     para transmitir una sensación relajante.
+ */
+
+/* Variables de color, sombras y fondos reutilizables.
+   Centralizamos los colores en :root para que toda la app pueda cambiar
+   de estilo modificando solo estas variables */
+:root {
+    --bg-color: #eef7f4;
+    --primary-blue: #2f6f73;
+    --calm-green: #7bc6a4;
+    --text-dark: #263c3f;
+    --white: #ffffff;
+    --gray-light: #e7f0ee;
+    --gray-border: #c7d8d5;
+    --soft-mint: #f5fbf8;
+    --warm-sand: #fff8eb;
+    --accent-coral: #e99d85;
+    --shadow-soft: 0 20px 45px rgba(47, 111, 115, 0.14);
+    /* Fondo compartido por la app y por los canvas de minijuegos.
+       Combina degradados radiales con un degradado lineal para evitar
+       una superficie plana y dar sensación de profundidad suave */
+    --calm-surface-bg:
+        radial-gradient(circle at 18% 12%, rgba(123, 198, 164, 0.24), transparent 34%),
+        radial-gradient(circle at 85% 18%, rgba(233, 157, 133, 0.16), transparent 30%),
+        linear-gradient(180deg, #fbfffd 0%, #edf8f6 100%);
+}
+
+/* Reset básico para evitar márgenes inesperados del navegador.
+   box-sizing: border-box facilita calcular tamaños porque padding y border
+   se incluyen dentro del ancho/alto declarado */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+}
+
+/* Fondo exterior de la app con degradados suaves y relajantes.
+   body usa Flexbox para centrar el contenedor principal tanto vertical
+   como horizontalmente en la ventana del navegador */
+body {
+    min-height: 100vh;
+    padding: 10px;
+    display: flex; /* Activa Flexbox para centrar la app */
+    align-items: center;
+    justify-content: center;
+    color: var(--text-dark);
+    background:
+        radial-gradient(circle at top left, rgba(123, 198, 164, 0.34), transparent 34%),
+        radial-gradient(circle at bottom right, rgba(233, 157, 133, 0.22), transparent 32%),
+        linear-gradient(160deg, #eef7f4 0%, #f8fbf7 55%, #eaf5f7 100%);
+}
+
+/* Contenedor principal con formato de app móvil.
+   max-width limita el ancho para que la aplicación parezca una app.
+   max-height y overflow permiten hacer scroll cuando una pantalla tiene
+   mucho contenido, como el test de 6 preguntas */
+#app-container {
+    position: relative;
+    width: 100%;
+    max-width: 420px;
+    min-height: 90vh;
+    max-height: 94vh;
+    padding: 25px;
+    overflow: hidden auto;
+    border: 1px solid rgba(255, 255, 255, 0.78);
+    border-radius: 28px;
+    background: var(--calm-surface-bg);
+    box-shadow: var(--shadow-soft);
+    backdrop-filter: blur(16px);
+    scrollbar-width: thin;
+    scrollbar-color: rgba(47, 111, 115, 0.28) transparent;
+}
+
+/* Cada pantalla funciona como una vista de la SPA.
+   Flexbox permite colocar los elementos en columna y centrarlos.
+   JavaScript muestra u oculta estas pantallas con la clase .hidden. */
+.screen {
+    position: relative;
+    z-index: 0;
+    width: 100%;
+    min-height: calc(90vh - 50px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    animation: fadeIn 0.4s ease-out;
+}
+
+/* Capa ambiental de cada pantalla.
+   ::before crea un fondo decorativo sin añadir elementos extra al HTML.
+   pointer-events: none evita que esta capa bloquee clicks en botones. */
+.screen::before {
+    content: "";
+    position: absolute;
+    inset: -10px;
+    z-index: -1;
+    border-radius: 24px;
+    background:
+        radial-gradient(circle at 12% 18%, rgba(255, 255, 255, 0.64), transparent 32%),
+        radial-gradient(circle at 92% 82%, rgba(123, 198, 164, 0.13), transparent 34%);
+    pointer-events: none;
+}
+
+/* Utilidad para ocultar pantallas y elementos.
+   !important asegura que esta clase se imponga sobre flex o grid. */
+.hidden {
+    display: none !important;
+}
+
+/* Animación de entrada de las pantallas.
+ Mejora la sensación de transición entre secciones */
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Logo de la pantalla inicial */
+.logo {
+    margin: 55px 0 36px;
+    color: var(--primary-blue);
+    font-size: 2.7rem;
+    letter-spacing: 0;
+}
+
+/* Títulos principales de cada pantalla */
+h2 {
+    margin-bottom: 20px;
+    color: var(--primary-blue);
+    letter-spacing: 0;
+}
+
+/* Texto descriptivo debajo de títulos */
+.screen > p {
+    margin-bottom: 10px;
+    color: #5f7477;
+    line-height: 1.5;
+}
+
+/* Campos de formulario y áreas de texto.
+   Se unifican inputs, selects y textarea para que todos los formularios
+   tengan una apariencia consistente */
+input,
+select,
+textarea {
+    width: 100%;
+    margin: 8px 0;
+    padding: 12px;
+    border: 1px solid var(--gray-border);
+    border-radius: 14px;
+    outline: none;
+    background: rgba(255, 255, 255, 0.84);
+    color: var(--text-dark);
+    font-size: 1rem;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+/* Estado de foco para mejorar accesibilidad visual */
+input:focus,
+select:focus,
+textarea:focus {
+    border-color: var(--calm-green);
+    background: var(--white);
+    box-shadow: 0 0 0 4px rgba(123, 198, 164, 0.18);
+}
+
+/* Botón principal común de la aplicación */
+button {
+    width: 100%;
+    margin: 8px 0;
+    padding: 14px;
+    border: none;
+    border-radius: 16px;
+    background: linear-gradient(135deg, var(--primary-blue), #3b8b84);
+    color: white;
+    box-shadow: 0 10px 18px rgba(47, 111, 115, 0.14);
+    cursor: pointer;
+    font-weight: 600;
+    transition: transform 0.2s ease, filter 0.2s ease, box-shadow 0.2s ease;
+}
+
+/* Interacción visual de los botones */
+button:hover {
+    filter: brightness(1.04);
+    transform: translateY(-2px);
+    box-shadow: 0 14px 24px rgba(47, 111, 115, 0.18);
+}
+
+/* Botones secundarios para volver o cancelar */
+.btn-secondary {
+    background: var(--gray-light);
+    color: var(--text-dark);
+    box-shadow: none;
+}
+
+/* Agrupación vertical de botones */
+.button-group {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+}
+
+/* Menú principal en formato de tarjetas.
+   Aquí se usa CSS Grid porque es la herramienta más adecuada para crear
+   columnas regulares de tarjetas. 1fr 1fr lo usamos para crear dos columnas iguales */
+.menu-grid {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    margin-top: 20px;
+    display: grid; 
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+/* Tarjetas del menú principal.
+   Dentro de cada tarjeta se usa Flexbox para centrar el texto en vertical.
+   La altura fija hace que todas las opciones del menú tengan el mismo tamaño. */
+.grid-item {
+    height: 110px;
+    padding: 10px;
+    display: flex; 
+    justify-content: center;
+    flex-direction: column;
+    border: 1px solid rgba(47, 111, 115, 0.18);
+    border-radius: 18px;
+    background: linear-gradient(180deg, #ffffff 0%, var(--soft-mint) 100%);
+    color: var(--primary-blue);
+    box-shadow: 0 10px 22px rgba(47, 111, 115, 0.08);
+    font-size: 0.85rem;
+    line-height: 1.25;
+}
+
+/* Botón flotante que abre el chat.
+   Tiene z-index alto para estar por encima del resto de contenido cuando aparece. */
+#floating-chat {
+    z-index: 99;
+    width: 55px;
+    height: 55px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--calm-green), #5aa996);
+    color: white;
+    box-shadow: 0 12px 24px rgba(47, 111, 115, 0.22);
+    cursor: pointer;
+    font-size: 0.8rem;
+    font-weight: bold;
+}
+
+/* Contenedor común para formularios y bloques de contenido */
+form,
+.test-container,
+.timer-settings,
+.timer-controls,
+.breathing-container,
+.bot-options,
+#comunidad-menu,
+#foro-detalle {
+    position: relative;
+    z-index: 1;
+}
+
+/* Tarjetas translúcidas usadas en distintas pantallas.
+   Se agrupan selectores que comparten estilo para evitar duplicar código.
+   backdrop-filter crea un efecto de vidrio suave sobre el fondo */
+.test-item,
+.post-card,
+.feedback-box,
+#grafica-container,
+#chat-window,
+.game-header,
+#puzzle-upload,
+.comparison-info {
+    background: rgba(255, 255, 255, 0.74);
+    border-color: rgba(199, 216, 213, 0.82);
+    box-shadow: 0 10px 22px rgba(47, 111, 115, 0.06);
+    backdrop-filter: blur(10px);
+}
+
+/* Contenedor de preguntas de test */
+.test-container {
+    width: 100%;
+    margin: 20px 0;
+}
+
+/* Cada pregunta del test aparece como tarjeta individual */
+.test-item {
+    margin-bottom: 15px;
+    padding: 15px;
+    border: 1px solid rgba(199, 216, 213, 0.82);
+    border-radius: 15px;
+    text-align: left;
+}
+
+/* Etiqueta de cada pregunta */
+.test-item label {
+    display: block;
+    margin-bottom: 10px;
+    color: var(--text-dark);
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+/* En el test inicial todas las tarjetas mantienen la misma altura visual */
+#screen-test-inicial .test-item {
+    width: 100%;
+    min-height: 118px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+/* Slider personalizado para tests */
+input[type=range].slider {
+    width: 100%;
+    height: 8px;
+    margin: 15px 0;
+    border-radius: 5px;
+    appearance: none;
+    -webkit-appearance: none;
+    background: var(--gray-light);
+}
+
+/* Hover del control circular del slider */
+input[type=range].slider::-webkit-slider-thumb:hover {
+    background: var(--calm-green);
+}
+
+/* Texto del valor inicial en el retest */
+.comparison-info {
+    display: inline-block;
+    margin-bottom: 10px;
+    padding: 5px 10px;
+    border-radius: 20px;
+}
+
+/* Estilo del texto pequeño del valor inicial */
+.comparison-info small {
+    color: var(--primary-blue);
+    font-weight: bold;
+}
+
+/* Mensaje de feedback tras guardar evolución */
+.feedback-box {
+    margin-top: 20px;
+    padding: 15px;
+    border: 1px solid var(--gray-border);
+    border-radius: 10px;
+    font-size: 0.9rem;
+}
+
+/* Contenedor donde p5.js dibuja la gráfica.
+   Empieza vacío porque JavaScript inserta dentro un canvas cuando el usuario
+   pulsa el botón Guardar evolución */
+#grafica-container {
+    margin: 20px 0;
+    padding: 10px;
+    display: flex;
+    justify-content: center;
+    border-radius: 15px;
+}
+
+/* Oculta la gráfica hasta que se pulse Guardar evolución.
+   :empty selecciona el div solo si no tiene contenido interno. */
+#grafica-container:empty {
+    display: none;
+}
+
+/* Redondeo del canvas de la gráfica */
+#grafica-container canvas {
+    border-radius: 10px;
+}
+
+/* Mensaje de bienvenida personalizado */
+#welcome-message {
+    margin-top: 10px;
+    color: var(--primary-blue);
+    font-size: 1.5rem;
+}
+
+/* Pantalla Pomodoro */
+#timer-display {
+    margin: 20px 0;
+    color: var(--primary-blue);
+    font-size: 5rem;
+    font-weight: bold;
+    font-variant-numeric: tabular-nums;
+    text-shadow: 0 10px 24px rgba(47, 111, 115, 0.14);
+}
+
+/* Contenedor que centra el círculo de respiración */
+.breathing-container {
+    height: 250px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Círculo visual de la respiración guiada */
+#breathing-circle {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #a8e6c4 0%, var(--calm-green) 72%);
+    box-shadow: 0 0 0 18px rgba(123, 198, 164, 0.12), 0 0 42px rgba(123, 198, 164, 0.7);
+}
+
+/* Clase que activa la animación de respiración */
+.animate-breath {
+    animation: breathCycle 8s infinite ease-in-out;
+}
+
+/* Animación de inhalar y exhalar.
+   En el 50% del ciclo el círculo crece para representar la inhalación;
+   al volver al 100% recupera su tamaño para representar la exhalación. */
+@keyframes breathCycle {
+    0%, 100% {
+        transform: scale(1);
+        background: radial-gradient(circle, #a8e6c4 0%, var(--calm-green) 72%);
+    }
+    50% {
+        transform: scale(2.65);
+        background: radial-gradient(circle, #bde7f0 0%, var(--primary-blue) 78%);
+    }
+}
+
+/* Ventana de mensajes del asistente.
+   Se usa Flexbox en columna para apilar mensajes en orden temporal. */
+#chat-window {
+    width: 100%;
+    height: 250px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    overflow-y: auto;
+    border: 1px solid var(--gray-border);
+    border-radius: 12px;
+}
+
+/* Mensajes enviados por el bot.
+   align-self: flex-start los coloca a la izquierda como en un chat real */
+.bot-msg {
+    align-self: flex-start;
+    padding: 9px 10px;
+    border-radius: 12px 12px 12px 0;
+    background: var(--gray-light);
+    font-size: 0.9rem;
+}
+
+/* Mensajes simulados del usuario.
+   align-self: flex-end los coloca a la derecha para diferenciarlos del bot */
+.user-msg {
+    align-self: flex-end;
+    padding: 9px 10px;
+    border-radius: 12px 12px 0 12px;
+    background: var(--calm-green);
+    color: white;
+    font-size: 0.9rem;
+}
+
+/* Botones de preguntas rápidas del chat */
+.bot-options {
+    width: 100%;
+    margin-top: 12px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+}
+
+/* Tamaño compacto de las opciones del chat */
+.bot-options button {
+    margin: 0;
+    padding: 11px 8px;
+    font-size: 0.82rem;
+}
+
+/* Lista de posts de comunidad */
+.foro-vacio {
+    width: 100%;
+    max-height: 400px;
+    margin: 15px 0;
+    overflow-y: auto;
+}
+
+/* Tarjeta de publicación en comunidad */
+.post-card {
+    margin-bottom: 12px;
+    padding: 15px;
+    border-radius: 12px;
+    text-align: left;
+}
+
+/* Cabecera de cada publicación */
+.post-header {
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.8rem;
+}
+
+/* Pantalla de minijuegos */
+#screen-games {
+    width: 100%;
+}
+
+/* Título de minijuegos más compacto */
+#screen-games h2 {
+    margin-bottom: 8px;
+}
+
+/* Grid de selección de minijuegos */
+#game-selection {
+    width: 100%;
+    margin-top: 8px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+/* Opciones minijuegos */
+#game-selection .game-card {
+    min-height: 110px;
+    height: 110px;
+    padding: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 4px;
+    border: 1px solid rgba(47, 111, 115, 0.18);
+    border-radius: 18px;
+    background: linear-gradient(180deg, #ffffff 0%, var(--soft-mint) 100%);
+    color: var(--primary-blue);
+    box-shadow: 0 10px 22px rgba(47, 111, 115, 0.08);
+    font-size: 0.85rem;
+    line-height: 1.25;
+    text-align: center;
+}
+
+#game-selection .game-card strong,
+#game-selection .game-card small {
+    display: block;
+    color: inherit;
+    line-height: 1.2;
+}
+
+#game-selection .game-card small {
+    font-size: 0.72rem;
+    font-weight: 500;
+    opacity: 0.78;
+}
+
+/* Mantiene los iconos discretos dentro del mismo estilo visual del menú */
+#game-selection .game-icon {
+    font-size: 1.35rem;
+    line-height: 1;
+}
+
+/* Área activa del minijuego seleccionado */
+#game-area {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+/* Cabecera con instrucciones y marcador del minijuego */
+.game-header {
+    width: 100%;
+    margin-top: 6px;
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    border: 1px solid rgba(203, 213, 225, 0.8);
+    border-radius: 14px;
+    text-align: left;
+}
+
+/* Título del minijuego activo */
+.game-header h3 {
+    margin-bottom: 3px;
+    color: var(--primary-blue);
+    font-size: 1rem;
+}
+
+/* Instrucciones del minijuego activo */
+.game-header p {
+    color: #64748b;
+    font-size: 0.78rem;
+    line-height: 1.25;
+}
+
+/* Marcador del minijuego activo */
+#game-score {
+    min-width: 54px;
+    padding: 8px 10px;
+    border: 1px solid var(--gray-light);
+    border-radius: 999px;
+    background: var(--white);
+    color: var(--primary-blue);
+    font-variant-numeric: tabular-nums;
+    font-weight: 800;
+    text-align: center;
+}
+
+/* Contenedor donde p5.js inserta el canvas de minijuegos */
+#canvas-container {
+    width: 100%;
+    max-width: 320px;
+    aspect-ratio: 6 / 7;
+    margin: 15px 0;
+    overflow: hidden;
+    border-radius: 18px;
+    background: var(--calm-surface-bg);
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,0.86), 0 18px 36px rgba(47, 111, 115, 0.15);
+    cursor: crosshair;
+    touch-action: none;
+}
+
+/* Canvas interno de p5.js */
+#canvas-container canvas {
+    width: 100% !important;
+    height: 100% !important;
+    display: block;
+    cursor: crosshair;
+}
+
+/* Panel para subir una imagen en el puzzle */
+#puzzle-upload {
+    width: 100%;
+    margin-bottom: 6px;
+    padding: 12px;
+    border: 1px dashed var(--gray-border);
+    border-radius: 14px;
+}
+
+/* Texto de ayuda para el puzzle */
+#puzzle-upload p {
+    margin-top: 3px;
+    color: #64748b;
+    font-size: 0.82rem;
+}
+
+/* Botón específico de reinicio de minijuego */
+.btn-game-reset {
+    background: linear-gradient(135deg, #4f9f91, var(--primary-blue));
+}
+
+/* Mensaje de éxito del puzzle.
+   Aparece cuando JavaScript detecta que todas las piezas están correctamente colocadas. */
+.success-message {
+    width: 100%;
+    margin: 0 0 10px;
+    padding: 13px 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    border: 1px solid rgba(123, 198, 164, 0.48);
+    border-radius: 16px;
+    background: linear-gradient(180deg, #f5fff9 0%, #e9f8f2 100%);
+    color: var(--primary-blue);
+    box-shadow: 0 12px 22px rgba(47, 111, 115, 0.1);
+    animation: softPop 0.36s ease-out;
+}
+
+/* Título del mensaje de éxito */
+.success-message strong {
+    font-size: 1.02rem;
+}
+
+/* Texto secundario del mensaje de éxito */
+.success-message span {
+    color: #5f7477;
+    font-size: 0.86rem;
+}
+
+/* Animación suave para mensajes que aparecen.
+   Combina opacidad, desplazamiento y escala para que el mensaje no aparezca bruscamente. */
+@keyframes softPop {
+    from { opacity: 0; transform: translateY(-6px) scale(0.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* Ajustes para móviles muy estrechos */
+@media (max-width: 360px) {
+    #game-selection,
+    .bot-options {
+        grid-template-columns: 1fr;
+    }
+
+    #timer-display {
+        font-size: 4rem;
+    }
+}

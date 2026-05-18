@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BurnOut App</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.4.0/p5.js"></script>
+</head>
+<body>
+    <main id="app-container">
+        
+        <!-- Pantalla inicial con el nombre de la aplicación y accesos a login/registro. -->
+        <section id="screen-start" class="screen">
+            <h1 class="logo">BurnOUT</h1>
+            <div class="button-group">
+                <button onclick="showScreen('screen-login')">Iniciar sesión</button>
+                <button onclick="showScreen('screen-register')">Nuevo registro</button>
+            </div>
+        </section>
+
+        <!-- Pantalla de inicio de sesión -->
+        <section id="screen-login" class="screen hidden">
+            <h2>Iniciar sesión</h2>
+            <input type="text" placeholder="Usuario">
+            <input type="password" placeholder="Contraseña">
+            <button onclick="showScreen('screen-welcome')">Entrar</button>
+            <button class="btn-secondary" onclick="showScreen('screen-start')">Volver</button>
+        </section>
+
+        <!-- Pantalla de registro, aquí pedimos los datos básicos del usuario que guardaremos en localStorage. -->
+        <section id="screen-register" class="screen hidden">
+            <h2>Registro BurnOUT</h2>
+            <form id="register-form">
+                <input type="text" id="reg-nombre" placeholder="Nombre" required>
+                <input type="text" id="reg-apellidos" placeholder="Apellidos" required>
+                <input type="email" id="reg-email" placeholder="Correo electrónico" required>
+                
+                <label for="reg-edad">Rango de edad</label>
+                <select id="reg-edad" required>
+                    <option value="18-30">Entre 18 y 30 años</option>
+                    <option value="31-65">Entre 31 y 65 años</option>
+                    <option value="65+">Mayor de 65 años</option>
+                </select>
+
+                <input type="text" id="reg-ciudad" placeholder="Ciudad de residencia" required>
+                <input type="password" id="reg-pass" placeholder="Crear contraseña" required>
+                
+                <button type="submit">Registrarse</button>
+                <button type="button" class="btn-secondary" onclick="showScreen('screen-start')">Cancelar</button>
+            </form>
+        </section>
+
+        <!-- Test inicial de burnout -->
+        <section id="screen-test-inicial" class="screen hidden">
+            <h2>Test de autoconocimiento inicial</h2>
+            <p>Dinos cómo te sientes hoy para empezar tu seguimiento. Desliza los botones según te represente la frase, siendo 0 el mínimo y 100 el máximo.</p>
+            <div class="test-item">
+                <label>Últimamente siento mucho agotamiento emocional (0-100)</label>
+                <input type="range" id="test-q1" min="0" max="100" value="50" class="slider">
+            </div>
+            <div class="test-item">
+                <label>Tengo mucho estrés y sobrecarga laboral (0-100)</label>
+                <input type="range" id="test-q2" min="0" max="100" value="50" class="slider">
+            </div>
+            <div class="test-item">
+                <label>No consigo desconectar del trabajo (0-100)</label>
+                <input type="range" id="test-q3" min="0" max="100" value="50" class="slider">
+            </div>
+            <div class="test-item">
+                <label>No consigo concentrarme (0-100)</label>
+                <input type="range" id="test-q5" min="0" max="100" value="50" class="slider">
+            </div>
+            <div class="test-item">
+                <label>Tengo una gran sensación de bloqueo (0-100)</label>
+                <input type="range" id="test-q6" min="0" max="100" value="50" class="slider">
+            </div>
+            <button onclick="finalizarTest()">Accede al contenido para mejorar esta situación</button>
+        </section>
+
+        <!-- Menú principal de la aplicación, lo personalizamos con el nombre del usuario. -->
+        <section id="screen-welcome" class="screen hidden">
+            <h2 id="welcome-message">Bienvenido</h2>
+            <p>¿Qué quieres hacer hoy?</p>
+            <div class="menu-grid">
+                <button class="grid-item" onclick="showScreen('screen-bot')">Asistencia emocional</button>
+                <button class="grid-item" onclick="showScreen('screen-breath')">Vuelta a la calma</button>
+                <button class="grid-item" onclick="showScreen('screen-games')">Minijuegos</button>
+                <button class="grid-item" onclick="showScreen('screen-comunidad')">Red de apoyo</button>
+                <!-- Prepara los valores del test de evolución y abre la pantalla para registrar cómo se siente el usuario hoy. -->
+                <button class="grid-item" onclick="prepararRetest(); showScreen('screen-test')">¿Cómo me siento hoy?</button>
+                <button class="grid-item" onclick="showScreen('screen-pomodoro')">Desconexión digital</button>
+            </div>
+            <div id="floating-chat" class="hidden" onclick="showScreen('screen-bot')">
+                <span>Chat</span>
+            </div>
+        </section>
+
+        <!-- Test de evolución. Compara el estado actual con el test inicial y genera una gráfica. -->
+        <section id="screen-test" class="screen hidden">
+            <h2>Evolución BurnOUT</h2>
+            <p>Compara tus niveles actuales con los del inicio:</p>
+            <div class="test-container">
+                <div class="test-item">
+                    <label>Agotamiento emocional</label>
+                    <div class="comparison-info"><small>Inicial: <span id="val-inicial-q1">50</span>%</small></div>
+                    <input type="range" min="0" max="100" value="50" class="slider" id="retest-q1">
+                </div>
+                <div class="test-item">
+                    <label>Estrés laboral</label>
+                    <div class="comparison-info"><small>Inicial: <span id="val-inicial-q2">50</span>%</small></div>
+                    <input type="range" min="0" max="100" value="50" class="slider" id="retest-q2">
+                </div>
+                <div class="test-item">
+                    <label>Desconexión mental del trabajo</label>
+                    <div class="comparison-info"><small>Inicial: <span id="val-inicial-q3">50</span>%</small></div>
+                    <input type="range" min="0" max="100" value="50" class="slider" id="retest-q3">
+                </div>
+                <div class="test-item">
+                    <label>Irritabilidad o tensión con otras personas</label>
+                    <div class="comparison-info"><small>Inicial: <span id="val-inicial-q4">50</span>%</small></div>
+                    <input type="range" min="0" max="100" value="50" class="slider" id="retest-q4">
+                </div>
+                <div class="test-item">
+                    <label>Dificultad para concentrarte</label>
+                    <div class="comparison-info"><small>Inicial: <span id="val-inicial-q5">50</span>%</small></div>
+                    <input type="range" min="0" max="100" value="50" class="slider" id="retest-q5">
+                </div>
+                <div class="test-item">
+                    <label>Sensación de baja eficacia o bloqueo</label>
+                    <div class="comparison-info"><small>Inicial: <span id="val-inicial-q6">50</span>%</small></div>
+                    <input type="range" min="0" max="100" value="50" class="slider" id="retest-q6">
+                </div>
+            </div>
+            <div id="test-feedback" class="feedback-box hidden"></div>
+            <button id="btn-guardar-evolucion" onclick="compararResultados()">Guardar evolución</button>
+            <div id="grafica-container"></div>
+            <button class="btn-secondary" onclick="showScreen('screen-welcome')">Volver</button>
+        </section>
+
+        <!-- Pantalla Pomodoro -->
+        <section id="screen-pomodoro" class="screen hidden">
+            <h2>Desconexión digital</h2>
+            <div class="timer-settings">
+                <label for="timer-input">Indica cuántos minutos quieres desconectar:</label>
+                <input type="number" id="timer-input" value="25" min="1" max="120">
+            </div>
+            <div id="timer-display">25:00</div>
+            <div class="timer-controls">
+                <button id="btn-start" onclick="toggleTimer()">Iniciar</button>
+                <button id="btn-reset" onclick="resetTimer()">Reiniciar</button>
+            </div>
+            <button class="btn-secondary" onclick="showScreen('screen-welcome')">Volver al menú</button>
+        </section>
+
+        <!-- Pantalla de respiración guiada con animación circular -->
+        <section id="screen-breath" class="screen hidden">
+            <h2>Respiración guiada</h2>
+            <p id="breath-instructions">Prepárate...</p>
+            <div class="breathing-container">
+                <div id="breathing-circle"></div>
+            </div>
+            <button id="btn-breath" onclick="toggleBreathing()">Empezar</button>
+            <button class="btn-secondary" onclick="stopBreathing(); showScreen('screen-welcome')">Volver al menú</button>
+        </section>
+
+        <!-- Pantalla de selección y ejecución de minijuegos antiestrés -->
+        <section id="screen-games" class="screen hidden">
+            <h2>Minijuegos antiestrés</h2>
+            <div id="game-selection" class="button-group">
+                <button class="game-card game-card-lienzo" onclick="iniciarJuego('lienzo')">
+                    <strong>Lienzo de calma</strong>
+                    <small>Dibuja sin presión</small>
+                </button>
+                <button class="game-card game-card-puzzle" onclick="iniciarJuego('puzzle')">
+                    <strong>Puzzle personalizado</strong>
+                    <small>Haz un puzzle para evadirte</small>
+                </button>
+                <button class="game-card game-card-boxeo" onclick="iniciarJuego('boxeo')">
+                    <strong>Saco de boxeo</strong>
+                    <small>Suelta tensión</small>
+                </button>
+                <button class="game-card game-card-burbujas" onclick="iniciarJuego('burbujas')">
+                    <strong>Burbujas antiestrés</strong>
+                    <small>El fidget toy más barato</small>
+                </button>
+            </div>
+            <div id="game-area" class="hidden">
+                <div class="game-header">
+                    <div>
+                        <h3 id="game-title">Minijuego</h3>
+                        <p id="game-instructions">Elige una actividad para empezar.</p>
+                    </div>
+                    <div id="game-score">0</div>
+                </div>
+                <div id="canvas-container"></div> 
+                <div id="puzzle-success" class="success-message hidden">
+                    <strong>Enhorabuena</strong>
+                    <span>Has completado el puzzle.</span>
+                </div>
+                <div id="puzzle-upload" class="hidden">
+                    <input type="file" id="file-input-puzzle" accept="image/*">
+                    <p>Sube una foto relajante para convertirla en puzzle.</p>
+                </div>
+                <button class="btn-game-reset" onclick="reiniciarJuegoActual()">Reiniciar minijuego</button>
+                <button class="btn-secondary" onclick="volverAMenuJuegos()">Cambiar de juego</button>
+            </div>
+            <button class="btn-secondary" onclick="showScreen('screen-welcome')">Volver al menú</button>
+        </section>
+
+        <!-- Chat de apoyo emocional con respuestas rápidas según el tema elegido -->
+        <section id="screen-bot" class="screen hidden">
+            <h2>Asistente BurnOUT</h2>
+            <div id="chat-window"></div>
+            <div class="bot-options">
+                <button onclick="botReply('Tengo mucho estrés')">Tengo mucho estrés</button>
+                <button onclick="botReply('No puedo dormir')">No puedo dormir</button>
+                <button onclick="botReply('Me siento agotado')">Me siento agotado</button>
+                <button onclick="botReply('No puedo concentrarme')">No puedo concentrarme</button>
+                <button onclick="botReply('Me cuesta desconectar')">Me cuesta desconectar</button>
+                <button onclick="botReply('Siento ansiedad')">Tengo ansiedad</button>
+                <button onclick="botReply('Necesito motivación')">Necesito motivación</button>
+                <button onclick="botReply('Necesito un profesional')">Necesito contactar con un profesional</button>
+            </div>
+            <button class="btn-secondary" onclick="showScreen('screen-welcome')">Salir del chat</button>
+        </section>
+
+        <!-- Red de apoyo: foros que guardamos por categorías en localStorage. -->
+        <section id="screen-comunidad" class="screen hidden">
+            <h2>Red de apoyo</h2>
+            <div id="comunidad-menu">
+                <p>Elige una categoría sobre la que quieras hablar:</p>
+                <div class="button-group">
+                    <button onclick="abrirForo('Deporte')">Deporte</button>
+                    <button onclick="abrirForo('Naturaleza')">Naturaleza</button>
+                    <button onclick="abrirForo('Apoyo')">Apoyo emocional</button>
+                    <button onclick="abrirForo('Creatividad')">Creatividad</button>
+                </div>
+            </div>
+            <div id="foro-detalle" class="hidden">
+                <h3 id="foro-titulo"></h3>
+                <div class="foro-vacio"></div>
+                <div class="foro-input">
+                    <textarea id="nuevo-post" placeholder="¿Quieres compartir algo sobre esta temática?"></textarea>
+                    <button onclick="publicarMensaje()">Publicar</button>
+                </div>
+                <button class="btn-secondary" onclick="cerrarForo()">Volver</button>
+            </div>
+            <button class="btn-secondary" onclick="showScreen('screen-welcome')">Menú principal</button>
+        </section>
+
+    </main>
+    <!-- Añadimos script para la lógica de navegación, tests, minijuegos, comunidad y chat -->
+    <script src="script.js"></script>
+</body>
+</html>
